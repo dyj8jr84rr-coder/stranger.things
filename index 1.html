@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hawkins Lab – Geheime Akten</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at top,#2a0000,#000 75%);
+  font-family:'Special Elite',monospace;
+  color:#eee;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.container{
+  background:rgba(0,0,0,0.92);
+  border:3px solid #b30000;
+  box-shadow:0 0 60px rgba(255,0,0,.6);
+  padding:30px;
+  border-radius:20px;
+  max-width:1000px;
+  width:100%;
+  max-height:90vh;
+  overflow-y:auto;
+}
+h1{
+  text-align:center;
+  color:#ff1a1a;
+  letter-spacing:4px;
+  text-shadow:0 0 15px #ff0000;
+}
+.warning{
+  text-align:center;
+  color:#ff6666;
+  font-size:14px;
+}
+select,button{
+  width:100%;
+  padding:12px;
+  margin-top:15px;
+  font-family:inherit;
+  font-size:16px;
+  border-radius:6px;
+  border:none;
+}
+select{background:#000;color:#fff;border:1px solid #444;}
+button{background:linear-gradient(90deg,#7a0000,#ff1a1a);color:#fff;cursor:pointer;letter-spacing:1px;}
+button:hover{filter:brightness(1.3);}
+.result{
+  margin-top:25px;
+  background:rgba(0,0,0,0.85);
+  padding:25px;
+  border-left:6px solid #ff1a1a;
+  border-radius:12px;
+  display:none;
+  line-height:1.7;
+}
+.label{color:#ff4d4d;font-weight:bold;}
+.level{color:#ff0000;font-weight:bold;text-shadow:0 0 6px red;}
+.letter{margin-top:20px;padding-top:15px;border-top:1px dashed #ff4d4d;font-style:italic;color:#ddd;}
+.footer{margin-top:20px;text-align:center;font-size:12px;color:#777;}
+.upside{filter:invert(1) hue-rotate(180deg);}
+img.character{
+  width:150px;
+  height:auto;
+  border:2px solid #ff1a1a;
+  border-radius:8px;
+  margin-top:10px;
+}
+</style>
+</head>
+<body>
+<div class="container" id="container">
+<h1>HAWKINS NATIONAL LAB</h1>
+<p class="warning">⚠ KLASSIFIZIERTE AKTEN ⚠</p>
+<select id="characterSelect">
+<option value="">— Akte auswählen —</option>
+<option value="eleven">Eleven (011)</option>
+<option value="mike">Mike Wheeler</option>
+<option value="will">Will Byers</option>
+<option value="dustin">Dustin Henderson</option>
+<option value="lucas">Lucas Sinclair</option>
+<option value="max">Max Mayfield</option>
+<option value="steve">Steve Harrington</option>
+<option value="robin">Robin Buckley</option>
+<option value="nancy">Nancy Wheeler</option>
+<option value="jonathan">Jonathan Byers</option>
+<option value="eddie">Eddie Munson</option>
+<option value="hopper">Jim Hopper</option>
+<option value="joyce">Joyce Byers</option>
+<option value="billy">Billy Hargrove</option>
+<option value="erica">Erica Sinclair</option>
+<option value="murray">Murray Bauman</option>
+<option value="brenner">Dr. Brenner</option>
+<option value="vecna">Vecna (001)</option>
+</select>
+<button onclick="openFile()">Akte öffnen</button>
+<button onclick="toggleUpside()">Upside-Down-Modus</button>
+<div class="result" id="result"></div>
+<div class="footer">Streng vertraulich – Regierungsbesitz</div>
+</div>
+<script>
+const files={
+  eleven:{name:"Eleven (011)",status:"Subjekt 011",level:"OMEGA",brief:"Ich war ein Experiment. Jetzt bin ich eine Entscheidung.",img:"eleven.jpg"},
+  mike:{name:"Mike Wheeler",status:"Zivilist",level:"BETA",brief:"Ich bleibe. Immer.",img:"mike.jpg"},
+  will:{name:"Will Byers",status:"Überlebender",level:"BETA",brief:"Ein Teil von mir ist dort geblieben.",img:"will.jpg"},
+  dustin:{name:"Dustin Henderson",status:"Zivilist",level:"BETA",brief:"Solange wir lachen, verlieren sie.",img:"dustin.jpg"},
+  lucas:{name:"Lucas Sinclair",status:"Zivilist",level:"BETA",brief:"Angst heißt nicht Schwäche.",img:"lucas.jpg"},
+  max:{name:"Max Mayfield",status:"Hochrisiko",level:"BETA",brief:"Ich will fühlen.",img:"max.jpg"},
+  steve:{name:"Steve Harrington",status:"Schutzperson",level:"BETA",brief:"Ich passe auf euch auf.",img:"steve.jpg"},
+  robin:{name:"Robin Buckley",status:"Zivilistin",level:"BETA",brief:"Ich verstecke mich nicht mehr.",img:"robin.jpg"},
+  nancy:{name:"Nancy Wheeler",status:"Ermittlerin",level:"ALPHA",brief:"Ich sehe hin.",img:"nancy.jpg"},
+  jonathan:{name:"Jonathan Byers",status:"Beobachter",level:"ALPHA",brief:"Ich trage die Last.",img:"jonathan.jpg"},
+  eddie:{name:"Eddie Munson",status:"Gefallen",level:"ALPHA",brief:"Ich bin geblieben.",img:"eddie.jpg"},
+  hopper:{name:"Jim Hopper",status:"Sheriff",level:"ALPHA",brief:"Ich beschütze.",img:"hopper.jpg"},
+  joyce:{name:"Joyce Byers",status:"Zivilistin",level:"ALPHA",brief:"Ich gebe nicht auf.",img:"joyce.jpg"},
+  billy:{name:"Billy Hargrove",status:"Besessen",level:"OMEGA",brief:"Ich konnte nicht entkommen.",img:"billy.jpg"},
+  erica:{name:"Erica Sinclair",status:"Zivilistin",level:"BETA",brief:"Ich hab alles gesehen.",img:"erica.jpg"},
+  murray:{name:"Murray Bauman",status:"Analyst",level:"ALPHA",brief:"Paranoia hält am Leben.",img:"murray.jpg"},
+  brenner:{name:"Dr. Brenner",status:"Wissenschaftler",level:"OMEGA",brief:"Opfer sind notwendig.",img:"brenner.jpg"},
+  vecna:{name:"Vecna (001)",status:"Extrem gefährlich",level:"OMEGA",brief:"Die Welt endet.",img:"vecna.jpg"}
+};
+function openFile(){
+  const key=document.getElementById('characterSelect').value;
+  const result=document.getElementById('result');
+  if(!files[key]){result.style.display='block'; result.innerHTML='<p>Akte nicht verfügbar.</p>'; return;}
+  const c=files[key];
+  result.innerHTML=`<p><span class='label'>Name:</span> ${c.name}</p>
+                    <p><span class='label'>Status:</span> ${c.status}</p>
+                    <p><span class='label'>Level:</span> <span class='level'>${c.level}</span></p>
+                    <img src='${c.img}' class='character' alt='${c.name} Bild'>
+                    <div class='letter'>"${c.brief}"</div>`;
+  result.style.display='block';
+}
+function toggleUpside(){document.getElementById('container').classList.toggle('upside');}
+</script>
+</body>
+</html>
